@@ -28,13 +28,17 @@ const stats = [
   },
 ];
 
-function Statistics() {
+function Statistics({ userProfile, isAuthenticated }) {
+  const goalLabel =
+    userProfile?.goal === "lose"
+      ? "lose weight"
+      : userProfile?.goal === "gain"
+        ? "gain muscle"
+        : "maintain balance";
+
   return (
     <section id="statistics" className="relative py-20 lg:py-28">
-      <div
-        className="pointer-events-none absolute inset-0"
-        aria-hidden="true"
-      >
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <div className="absolute left-1/2 top-0 h-px w-full max-w-4xl -translate-x-1/2 bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
         <div className="absolute left-1/2 top-1/2 h-[300px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/5 blur-[100px]" />
       </div>
@@ -56,6 +60,46 @@ function Statistics() {
             </p>
           </div>
         </ScrollReveal>
+
+        {isAuthenticated && userProfile && (
+          <div className="mt-10 overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/10 to-zinc-900/80 p-6 sm:p-8">
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+              <div>
+                <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">
+                  Personal snapshot
+                </p>
+                <h3 className="mt-3 text-2xl font-semibold text-white">
+                  {userProfile.username} is building a plan to {goalLabel}
+                </h3>
+                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-400">
+                  Your profile is driving a more relevant experience with
+                  tailored goals, a fresh overview, and a pace that matches your
+                  body and lifestyle.
+                </p>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="rounded-xl border border-white/10 bg-zinc-950/70 px-4 py-3">
+                  <p className="text-xs text-zinc-500">Age</p>
+                  <p className="mt-1 text-lg font-semibold text-white">
+                    {userProfile.age}
+                  </p>
+                </div>
+                <div className="rounded-xl border border-white/10 bg-zinc-950/70 px-4 py-3">
+                  <p className="text-xs text-zinc-500">Weight</p>
+                  <p className="mt-1 text-lg font-semibold text-white">
+                    {userProfile.weight} kg
+                  </p>
+                </div>
+                <div className="rounded-xl border border-white/10 bg-zinc-950/70 px-4 py-3">
+                  <p className="text-xs text-zinc-500">Height</p>
+                  <p className="mt-1 text-lg font-semibold text-white">
+                    {userProfile.height} cm
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {stats.map((stat, index) => (

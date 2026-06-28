@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
+import api from "../api/axios";
 
 function LoginPage() {
   const [email, setEmail] = useState("");
@@ -15,12 +15,24 @@ function LoginPage() {
     if (!email || !password) return setError("Email and password are required");
     setLoading(true);
     try {
-      const res = await axios.post("/api/auth/login", { email, password });
-      const token = res?.data?.token;
-      if (token) localStorage.setItem("token", token);
+      const res = await api.post("/api/accounts/login/", {
+        username: email.trim().toLowerCase(),
+        password,
+      });
+      const accessToken = res?.data?.access || res?.data?.token;
+      const refreshToken = res?.data?.refresh;
+
+      if (accessToken) localStorage.setItem("accessToken", accessToken);
+      if (refreshToken) localStorage.setItem("refreshToken", refreshToken);
+
       navigate("/");
     } catch (err) {
-      setError(err?.response?.data?.message || err.message || "Login failed");
+      setError(
+        err?.response?.data?.detail ||
+          err?.response?.data?.message ||
+          err.message ||
+          "Login failed",
+      );
     } finally {
       setLoading(false);
     }
@@ -41,7 +53,7 @@ function LoginPage() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+              className="mt-1 p-2 border rounded-md bg-white text-black placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-primary"
               required
             />
           </label>
@@ -52,7 +64,7 @@ function LoginPage() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+              className="mt-1 p-2 border rounded-md bg-white text-black placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-primary"
               required
             />
           </label>
@@ -67,14 +79,16 @@ function LoginPage() {
         </form>
 
         <div className="mt-4 text-sm text-center">
-          Don't have an account?{' '}
+          Don't have an account?{" "}
           <Link to="/register" className="text-primary hover:underline">
             Register
           </Link>
         </div>
 
         <div className="mt-3 text-sm text-center">
-          <Link to="/" className="text-gray-500 hover:underline">Back to home</Link>
+          <Link to="/" className="text-gray-500 hover:underline">
+            Back to home
+          </Link>
         </div>
       </div>
     </main>

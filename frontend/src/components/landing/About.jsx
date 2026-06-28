@@ -35,13 +35,17 @@ const values = [
   },
 ];
 
-function About() {
+function About({ userProfile, isAuthenticated }) {
+  const goalLabel =
+    userProfile?.goal === "lose"
+      ? "weight-loss"
+      : userProfile?.goal === "gain"
+        ? "muscle-building"
+        : "performance";
+
   return (
     <section id="about" className="relative py-20 lg:py-28">
-      <div
-        className="pointer-events-none absolute inset-0"
-        aria-hidden="true"
-      >
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <div className="absolute bottom-0 right-0 h-[350px] w-[500px] rounded-full bg-primary/5 blur-[120px]" />
       </div>
 
@@ -53,14 +57,19 @@ function About() {
                 About FitForge
               </span>
               <h2 className="mt-6 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                Redefining how athletes{" "}
-                <span className="text-primary">train and grow</span>
+                {isAuthenticated && userProfile
+                  ? `${userProfile.username} can ${goalLabel} with clarity`
+                  : "Redefining how athletes"}{" "}
+                {isAuthenticated && userProfile ? (
+                  ""
+                ) : (
+                  <span className="text-primary">train and grow</span>
+                )}
               </h2>
               <p className="mt-5 text-base leading-relaxed text-zinc-400 sm:text-lg">
-                FitForge was born from a simple idea: fitness tools should be as
-                disciplined as the people using them. We combined workout science,
-                nutrition intelligence, and performance analytics into one
-                seamless platform — no more juggling five different apps.
+                {isAuthenticated && userProfile
+                  ? `Your profile is shaping a focused plan around your age, weight, and goal so your journey feels personal from day one.`
+                  : "FitForge was born from a simple idea: fitness tools should be as disciplined as the people using them. We combined workout science, nutrition intelligence, and performance analytics into one seamless platform — no more juggling five different apps."}
               </p>
               <p className="mt-4 text-base leading-relaxed text-zinc-400">
                 Whether you&apos;re a weekend warrior chasing your first 5K or a

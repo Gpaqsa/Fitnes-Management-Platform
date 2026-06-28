@@ -38,13 +38,17 @@ const features = [
   },
 ];
 
-function Features() {
+function Features({ userProfile, isAuthenticated }) {
+  const goalLabel =
+    userProfile?.goal === "lose"
+      ? "weight loss"
+      : userProfile?.goal === "gain"
+        ? "muscle gain"
+        : "maintenance";
+
   return (
     <section id="features" className="relative py-20 lg:py-28">
-      <div
-        className="pointer-events-none absolute inset-0"
-        aria-hidden="true"
-      >
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <div className="absolute left-0 top-1/2 h-[400px] w-[400px] -translate-y-1/2 rounded-full bg-primary/5 blur-[120px]" />
       </div>
 
@@ -56,12 +60,19 @@ function Features() {
               Features
             </span>
             <h2 className="mt-6 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Everything you need to{" "}
-              <span className="text-primary">level up</span>
+              {isAuthenticated && userProfile
+                ? `Built around your ${goalLabel} journey`
+                : "Everything you need to"}{" "}
+              {isAuthenticated && userProfile ? (
+                ""
+              ) : (
+                <span className="text-primary">level up</span>
+              )}
             </h2>
             <p className="mt-4 text-base leading-relaxed text-zinc-400 sm:text-lg">
-              Four powerful pillars working together — so you spend less time
-              managing and more time performing.
+              {isAuthenticated && userProfile
+                ? `${userProfile.username} can focus on training, nutrition, and progress with a setup that adapts to their goals.`
+                : "Four powerful pillars working together — so you spend less time managing and more time performing."}
             </p>
           </div>
         </ScrollReveal>
@@ -69,9 +80,7 @@ function Features() {
         <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:gap-8">
           {features.map((feature, index) => (
             <ScrollReveal key={feature.title} delay={index * 0.08}>
-              <article
-                className="group relative overflow-hidden rounded-2xl border border-white/10 bg-zinc-900/50 p-6 transition hover:border-primary/30 hover:bg-zinc-900/80 sm:p-8"
-              >
+              <article className="group relative overflow-hidden rounded-2xl border border-white/10 bg-zinc-900/50 p-6 transition hover:border-primary/30 hover:bg-zinc-900/80 sm:p-8">
                 <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-primary/5 transition group-hover:bg-primary/10" />
 
                 <div className="relative">

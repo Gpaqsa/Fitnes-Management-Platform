@@ -9,7 +9,7 @@ const navLinks = [
   { label: "About", href: "#about" },
 ];
 
-function Navbar() {
+function Navbar({ userProfile, isAuthenticated }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -27,6 +27,19 @@ function Navbar() {
   }, [isOpen]);
 
   const closeMenu = () => setIsOpen(false);
+
+  const getInitials = (name = "") => {
+    const parts = name.split(" ").filter(Boolean);
+    if (parts.length === 0) return "U";
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+    window.location.href = "/";
+  };
 
   const handleLogoClick = (event) => {
     event.preventDefault();
@@ -85,18 +98,43 @@ function Navbar() {
         </ul>
 
         <div className="hidden items-center gap-3 md:flex">
-          <Link
-            to="/login"
-            className="rounded-lg px-4 py-2 text-sm font-medium text-zinc-300 transition hover:text-white"
-          >
-            Sign In
-          </Link>
-          <Link
-            to="/register"
-            className="rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-primary-light hover:shadow-lg hover:shadow-primary/25"
-          >
-            Get Started
-          </Link>
+          {isAuthenticated ? (
+            <>
+              <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-2">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/20 text-sm font-semibold text-primary">
+                  {getInitials(userProfile?.username || "")}
+                </div>
+                <div className="text-left">
+                  <p className="text-sm font-semibold text-white">
+                    {userProfile?.username || "Member"}
+                  </p>
+                  <p className="text-xs text-zinc-500">Ready to train</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="rounded-lg px-4 py-2 text-sm font-medium text-zinc-300 transition hover:text-white"
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="rounded-lg px-4 py-2 text-sm font-medium text-zinc-300 transition hover:text-white"
+              >
+                Sign In
+              </Link>
+              <Link
+                to="/register"
+                className="rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-primary-light hover:shadow-lg hover:shadow-primary/25"
+              >
+                Get Started
+              </Link>
+            </>
+          )}
         </div>
 
         <button
@@ -106,13 +144,19 @@ function Navbar() {
           aria-label={isOpen ? "Close menu" : "Open menu"}
           aria-expanded={isOpen}
         >
-          {isOpen ? <FiX className="h-5 w-5" /> : <FiMenu className="h-5 w-5" />}
+          {isOpen ? (
+            <FiX className="h-5 w-5" />
+          ) : (
+            <FiMenu className="h-5 w-5" />
+          )}
         </button>
       </nav>
 
       <div
         className={`fixed inset-0 top-18 z-40 bg-zinc-950/95 backdrop-blur-sm transition-opacity duration-300 md:hidden ${
-          isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+          isOpen
+            ? "opacity-100 pointer-events-auto"
+            : "opacity-0 pointer-events-none"
         }`}
         onClick={closeMenu}
         aria-hidden={!isOpen}
@@ -139,20 +183,50 @@ function Navbar() {
           ))}
         </ul>
         <div className="flex flex-col gap-3 border-t border-white/5 px-6 py-4">
-          <Link
-            to="/login"
-            className="rounded-lg px-4 py-3 text-center text-sm font-medium text-zinc-300 ring-1 ring-white/10 transition hover:bg-white/5 hover:text-white"
-            onClick={closeMenu}
-          >
-            Sign In
-          </Link>
-          <Link
-            to="/register"
-            className="rounded-lg bg-primary px-4 py-3 text-center text-sm font-semibold text-zinc-950 transition hover:bg-primary-light"
-            onClick={closeMenu}
-          >
-            Get Started
-          </Link>
+          {isAuthenticated ? (
+            <>
+              <div className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/5 px-4 py-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 text-sm font-semibold text-primary">
+                  {getInitials(userProfile?.username || "")}
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-white">
+                    {userProfile?.username || "Member"}
+                  </p>
+                  <p className="text-xs text-zinc-500">
+                    Personalized experience
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  closeMenu();
+                  handleLogout();
+                }}
+                className="rounded-lg px-4 py-3 text-center text-sm font-medium text-zinc-300 ring-1 ring-white/10 transition hover:bg-white/5 hover:text-white"
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="rounded-lg px-4 py-3 text-center text-sm font-medium text-zinc-300 ring-1 ring-white/10 transition hover:bg-white/5 hover:text-white"
+                onClick={closeMenu}
+              >
+                Sign In
+              </Link>
+              <Link
+                to="/register"
+                className="rounded-lg bg-primary px-4 py-3 text-center text-sm font-semibold text-zinc-950 transition hover:bg-primary-light"
+                onClick={closeMenu}
+              >
+                Get Started
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </header>

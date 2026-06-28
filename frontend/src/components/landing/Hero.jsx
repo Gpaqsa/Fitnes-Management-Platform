@@ -8,7 +8,22 @@ const quickStats = [
   { label: "Avg. Goal Hit Rate", value: "94%" },
 ];
 
-function Hero() {
+function Hero({ userProfile, isAuthenticated }) {
+  const goalLabel =
+    userProfile?.goal === "lose"
+      ? "weight-loss"
+      : userProfile?.goal === "gain"
+        ? "muscle-gain"
+        : "maintenance";
+
+  const headline = isAuthenticated
+    ? `Welcome back, ${userProfile?.username || "athlete"}`
+    : "Forge your best self with smarter training";
+
+  const subtext = isAuthenticated
+    ? `Your ${goalLabel} plan is ready, and your experience is tailored to your profile.`
+    : "Track workouts, nail your nutrition, crush your goals, and unlock powerful analytics — all in one premium fitness experience built for serious athletes.";
+
   return (
     <section className="relative overflow-hidden pt-28 pb-20 lg:pt-36 lg:pb-28">
       <ScrollReveal>
@@ -36,24 +51,37 @@ function Hero() {
             </span>
 
             <h1 className="max-w-xl text-4xl font-bold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-6xl">
-              Forge your best self with{" "}
-              <span className="bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
-                smarter training
-              </span>
+              {headline
+                .split(" ")
+                .slice(0, isAuthenticated ? 2 : 7)
+                .join(" ")}{" "}
+              {isAuthenticated ? (
+                ""
+              ) : (
+                <span className="bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
+                  smarter training
+                </span>
+              )}
             </h1>
 
-            <p className="mt-6 max-w-lg text-base leading-relaxed text-zinc-400 sm:text-lg">
-              Track workouts, nail your nutrition, crush your goals, and unlock
-              powerful analytics — all in one premium fitness experience built
-              for serious athletes.
-            </p>
+            {isAuthenticated ? (
+              <p className="mt-6 max-w-lg text-base leading-relaxed text-zinc-400 sm:text-lg">
+                {subtext}
+              </p>
+            ) : (
+              <p className="mt-6 max-w-lg text-base leading-relaxed text-zinc-400 sm:text-lg">
+                Track workouts, nail your nutrition, crush your goals, and
+                unlock powerful analytics — all in one premium fitness
+                experience built for serious athletes.
+              </p>
+            )}
 
             <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
               <Link
-                to="/register"
+                to={isAuthenticated ? "/" : "/register"}
                 className="group inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-7 py-3.5 text-sm font-semibold text-zinc-950 transition hover:bg-primary-light hover:shadow-xl hover:shadow-primary/30"
               >
-                Start Free Trial
+                {isAuthenticated ? "View your plan" : "Start Free Trial"}
                 <FiArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
               </Link>
               <a

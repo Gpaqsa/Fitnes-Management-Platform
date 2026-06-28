@@ -1,12 +1,17 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
+import api from "../api/axios";
 
 function RegisterPage() {
-  const [name, setName] = useState("");
+  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [age, setAge] = useState("");
+  const [gender, setGender] = useState("male");
+  const [height, setHeight] = useState("");
+  const [weight, setWeight] = useState("");
+  const [goal, setGoal] = useState("maintain");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -14,22 +19,43 @@ function RegisterPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
-    if (!name || !email || !password)
-      return setError("Name, email and password are required");
+
+    if (!username || !email || !password || !age || !height || !weight)
+      return setError("Please fill in all required fields");
     if (password !== confirm) return setError("Passwords do not match");
+
     setLoading(true);
     try {
-      const res = await axios.post("/api/auth/register", {
-        name,
+      await api.post("/api/accounts/register/", {
+        username,
         email,
         password,
+        password2: confirm,
+        age: Number(age),
+        gender,
+        height: Number(height),
+        weight: Number(weight),
+        goal,
       });
-      const token = res?.data?.token;
-      if (token) localStorage.setItem("token", token);
+
+      const loginRes = await api.post("/api/accounts/login/", {
+        username,
+        password,
+      });
+      const accessToken = loginRes?.data?.access || loginRes?.data?.token;
+      const refreshToken = loginRes?.data?.refresh;
+
+      if (accessToken) localStorage.setItem("accessToken", accessToken);
+      if (refreshToken) localStorage.setItem("refreshToken", refreshToken);
+
       navigate("/");
     } catch (err) {
       setError(
-        err?.response?.data?.message || err.message || "Registration failed",
+        err?.response?.data?.detail ||
+          err?.response?.data?.message ||
+          err?.response?.data?.non_field_errors?.[0] ||
+          err.message ||
+          "Registration failed",
       );
     } finally {
       setLoading(false);
@@ -46,12 +72,12 @@ function RegisterPage() {
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <label className="flex flex-col">
-            <span className="text-sm text-gray-700">Full name</span>
+            <span className="text-sm text-gray-700">Username</span>
             <input
               type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="mt-1 p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              className="mt-1 p-2 border rounded-md bg-white text-black placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-primary"
               required
             />
           </label>
@@ -62,7 +88,7 @@ function RegisterPage() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+              className="mt-1 p-2 border rounded-md bg-white text-black placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-primary"
               required
             />
           </label>
@@ -73,7 +99,7 @@ function RegisterPage() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+              className="mt-1 p-2 border rounded-md bg-white text-black placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-primary"
               required
             />
           </label>
@@ -84,9 +110,71 @@ function RegisterPage() {
               type="password"
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
-              className="mt-1 p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+              className="mt-1 p-2 border rounded-md bg-white text-black placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-primary"
               required
             />
+          </label>
+
+          <label className="flex flex-col">
+            <span className="text-sm text-gray-700">Age</span>
+            <input
+              type="number"
+              min="1"
+              value={age}
+              onChange={(e) => setAge(e.target.value)}
+              className="mt-1 p-2 border rounded-md bg-white text-black placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-primary"
+              required
+            />
+          </label>
+
+          <label className="flex flex-col">
+            <span className="text-sm text-gray-700">Gender</span>
+            <select
+              value={gender}
+              onChange={(e) => setGender(e.target.value)}
+              className="mt-1 p-2 border rounded-md bg-white text-black focus:outline-none focus:ring-2 focus:ring-primary"
+            >
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+
+          <label className="flex flex-col">
+            <span className="text-sm text-gray-700">Height (cm)</span>
+            <input
+              type="number"
+              min="0"
+              value={height}
+              onChange={(e) => setHeight(e.target.value)}
+              className="mt-1 p-2 border rounded-md bg-white text-black placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-primary"
+              required
+            />
+          </label>
+
+          <label className="flex flex-col">
+            <span className="text-sm text-gray-700">Weight (kg)</span>
+            <input
+              type="number"
+              min="0"
+              value={weight}
+              onChange={(e) => setWeight(e.target.value)}
+              className="mt-1 p-2 border rounded-md bg-white text-black placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-primary"
+              required
+            />
+          </label>
+
+          <label className="flex flex-col">
+            <span className="text-sm text-gray-700">Goal</span>
+            <select
+              value={goal}
+              onChange={(e) => setGoal(e.target.value)}
+              className="mt-1 p-2 border rounded-md bg-white text-black focus:outline-none focus:ring-2 focus:ring-primary"
+            >
+              <option value="lose">Lose Weight</option>
+              <option value="maintain">Maintain Weight</option>
+              <option value="gain">Gain Muscle</option>
+            </select>
           </label>
 
           <button
